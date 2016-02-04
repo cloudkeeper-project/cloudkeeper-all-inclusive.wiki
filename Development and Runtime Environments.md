@@ -21,17 +21,17 @@ The flexibility of combining individual components of the CloudKeeper library im
 
 Corresponding to the architecture (see below), configuration is split across three different Maven projects. The most up-to-date list of available configuration settings is implicitly given by all configuration classes within the `<Name of Dagger Module>Module.java` files in the following source trees.
 
-* [Workflow: RuntimeContext factory](https://github.com/lifecodehealth/workflow/tree/master/workflow-runtimecontext) (workflow-runtimecontext)
-* [Workflow: Forked Simple-Module Executor](https://github.com/lifecodehealth/workflow/tree/master/workflow-forked-executor) (workflow-forked-executor)
-* [Workflow: Service](https://github.com/lifecodehealth/workflow/tree/master/workflow-service) (workflow-service)
+* [Workflow: RuntimeContext factory](https://github.com/cloudkeeper-project/cloudkeeper-all-inclusive/tree/master/workflow-runtimecontext) (workflow-runtimecontext)
+* [Workflow: Forked Simple-Module Executor](https://github.com/cloudkeeper-project/cloudkeeper-all-inclusive/tree/master/workflow-forked-executor) (workflow-forked-executor)
+* [Workflow: Service](https://github.com/cloudkeeper-project/cloudkeeper-all-inclusive/tree/master/workflow-service) (workflow-service)
 
-Alternatively, the list of all _default_ settings defined in the [reference.conf](https://github.com/typesafehub/config/blob/master/HOCON.md#conventional-configuration-files-for-jvm-apps) files of the above projects ([workflow-runtimecontext](https://github.com/lifecodehealth/workflow/tree/master/workflow-runtimecontext/src/main/resources/reference.conf), [workflow-forked-executor](https://github.com/lifecodehealth/workflow/tree/master/workflow-forked-executor/src/main/resources/reference.conf), [workflow-service](https://github.com/lifecodehealth/workflow/tree/master/workflow-service/src/main/resources/reference.conf)) _should_ be as comprehensive. The documentation below goes into additional detail.
+Alternatively, the list of all _default_ settings defined in the [reference.conf](https://github.com/typesafehub/config/blob/master/HOCON.md#conventional-configuration-files-for-jvm-apps) files of the above projects ([workflow-runtimecontext](https://github.com/cloudkeeper-project/cloudkeeper-all-inclusive/tree/master/workflow-runtimecontext/src/main/resources/reference.conf), [workflow-forked-executor](https://github.com/cloudkeeper-project/cloudkeeper-all-inclusive/tree/master/workflow-forked-executor/src/main/resources/reference.conf), [workflow-service](https://github.com/cloudkeeper-project/cloudkeeper-all-inclusive/tree/master/workflow-service/src/main/resources/reference.conf)) _should_ be as comprehensive. The documentation below goes into additional detail.
 
 ## Architecture
 
 This project provides the following architecture on top of core CloudKeeper:
 
-<img src="https://raw.githubusercontent.com/wiki/lifecodehealth/workflow/images/architecture.png" alt="High-level Workflow Architecture" width="674" height="431">
+<img src="https://raw.githubusercontent.com/wiki/cloudkeeper-project/cloudkeeper-all-inclusive/images/architecture.png" alt="High-level Workflow Architecture" width="674" height="431">
 
 The CloudKeeper library provides all functionality, whereas the high-level abstraction layer adds common configuration and glue code on top. The following subsections describe the three kinds of modular components that constitute a runtime system.
 
@@ -45,7 +45,7 @@ In the abstraction provided by this project, two kinds of runtime-context provid
 
 1. The Maven-based runtime-context provider understands bundle identifiers of form `x-maven:<groupid>:<artifactid>:ckbundle:<version>`. The ckbundle artifact identified by the Maven coordinates must have been built using the CloudKeeper Maven plugin. All bundle artifacts, including their transitive dependencies, are resolved using the [Eclipse Aether](http://www.eclipse.org/aether/) library – if necessary and configured, this may include downloading artifacts from a remote Maven repository.
 
-   Each CloudKeeper bundle artifact is an XML file that contains a serialized [`MutableBundle`](https://github.com/lifecodehealth/cloudkeeper/tree/master/cloudkeeper-core/cloudkeeper-model/src/main/java/com/svbio/cloudkeeper/model/beans/element/MutableBundle.java) instance. By default, a Maven-based runtime-context factory also resolves all JAR files and their transitive dependencies. From these JAR files a `URLClassLoader` is created, which is used as the new runtime context's class loader (such as for loading the Java classes corresponding to CloudKeeper plug-in declarations and for user-defined marshalers).
+   Each CloudKeeper bundle artifact is an XML file that contains a serialized [`MutableBundle`](https://github.com/cloudkeeper-project/cloudkeeper/tree/master/cloudkeeper-core/cloudkeeper-model/src/main/java/com/svbio/cloudkeeper/model/beans/element/MutableBundle.java) instance. By default, a Maven-based runtime-context factory also resolves all JAR files and their transitive dependencies. From these JAR files a `URLClassLoader` is created, which is used as the new runtime context's class loader (such as for loading the Java classes corresponding to CloudKeeper plug-in declarations and for user-defined marshalers).
 
    However, it is not normally necessary to dynamically create a class loader (except for simple-module executors), and it is in fact normally better not to do so. Advantages of using a fixed class loader (typically the system or the current class loader) are:
    1. The overhead of creating a new class loader can be avoided.
@@ -77,14 +77,14 @@ That is, the runtime state represents the entire state of a workflow execution. 
 
 This project offers two kinds of simple-module executors (using setting `com.svbio.workflow.executor.invocation`):
 
-1. The forking executor (see class [`ForkingExecutor`](https://github.com/lifecodehealth/cloudkeeper/tree/master/cloudkeeper-executors/cloudkeeper-forking-executor/src/main/java/com/svbio/cloudkeeper/executors/ForkingExecutor.java)) invokes a command line for each execution of a simple module. The actual command line invoked for a simple module is built from a template. This template is a list of strings, and it is configured with setting `com.svbio.workflow.executor.commandline`. Each string in the list is expected to be a either:
+1. The forking executor (see class [`ForkingExecutor`](https://github.com/cloudkeeper-project/cloudkeeper/tree/master/cloudkeeper-executors/cloudkeeper-forking-executor/src/main/java/com/svbio/cloudkeeper/executors/ForkingExecutor.java)) invokes a command line for each execution of a simple module. The actual command line invoked for a simple module is built from a template. This template is a list of strings, and it is configured with setting `com.svbio.workflow.executor.commandline`. Each string in the list is expected to be a either:
    1. a format string that will be passed to [`String#format(String, Object...)`](https://docs.oracle.com/javase/8/docs/api/java/lang/String.html#format-java.lang.String-java.lang.Object...-) together with two arguments:
-      1. the value of [`Requirements#cpuCores()`](https://github.com/lifecodehealth/workflow/workflow-bundles/workflow-bundle-core/src/main/java/com/svbio/workflow/bundles/core/Requirements.java) and
+      1. the value of [`Requirements#cpuCores()`](https://github.com/cloudkeeper-project/cloudkeeper-all-inclusive/workflow-bundles/workflow-bundle-core/src/main/java/com/svbio/workflow/bundles/core/Requirements.java) and
       2. the product of `Requirements#memoryGB()` and the value of setting `com.svbio.workflow.executor.memscale`.
    2. one of the following placeholders that will be expanded into a (sub-)list:
         1. `<classpath>` will be replaced by a collection of code sources taken from the current class loader and sufficient to run `com.svbio.workflow.executor.CloudKeeperExecutor`
         2. `<props>` will be replaced by configuration-relevant system properties, that is, by a list of entries of form `"-Dkey=value"` where `key` is either "`config.file`" or starts with "`com.svbio.workflow`" and `value` is the value of the respective system property in the current JVM.
-2. The DRMAA executor (see class [`DrmaaSimpleModuleExecutor`](https://github.com/lifecodehealth/cloudkeeper/tree/master/cloudkeeper-executors/cloudkeeper-drmaa-executor/src/main/java/com/svbio/cloudkeeper/drm/DrmaaSimpleModuleExecutor.java)) likewise creates command lines, but submits them as a new DRMAA job. Similarly to the command line, it also creates DRMAA native arguments from the format string in setting `com.svbio.workflow.drmaa.nativespec`. It will be passed to [`String#format(String, Object...)`](https://docs.oracle.com/javase/8/docs/api/java/lang/String.html#format-java.lang.String-java.lang.Object...-) together with two arguments:
+2. The DRMAA executor (see class [`DrmaaSimpleModuleExecutor`](https://github.com/cloudkeeper-project/cloudkeeper/tree/master/cloudkeeper-executors/cloudkeeper-drmaa-executor/src/main/java/com/svbio/cloudkeeper/drm/DrmaaSimpleModuleExecutor.java)) likewise creates command lines, but submits them as a new DRMAA job. Similarly to the command line, it also creates DRMAA native arguments from the format string in setting `com.svbio.workflow.drmaa.nativespec`. It will be passed to [`String#format(String, Object...)`](https://docs.oracle.com/javase/8/docs/api/java/lang/String.html#format-java.lang.String-java.lang.Object...-) together with two arguments:
    1. the value of `Requirements#cpuCores()` and
    2. the product of `Requirements#memoryGB()` and the value of setting `com.svbio.workflow.drmaa.memscale`.Typically, the DRMAA `memscale` factor should be chosen slightly larger than the one used for the JVM argument of form `"-Xmx%2$dm"`. The reason is of course obvious: A JVM may need more memory than just the maximum heap size.
 
@@ -97,7 +97,7 @@ A _staging-area provider_ is an interface specific to this project that creates 
 
 Two kinds of staging-area providers can be configured (using setting `com.svbio.workflow.staging`):
 
-* A file-based staging-area provider (see class [`FileStagingAreaService`](https://github.com/lifecodehealth/workflow/tree/master/workflow-service/src/main/java/com/svbio/workflow/service/FileStagingAreaService.java)). This staging-area provider has a base path, and for each workflow execution a new subdirectory will be created, using the execution-specific identifier as name. For instance, if the base path is `/data` and the execution identifier is `52/`, then then staging area for this execution would be rooted at `/data/52`.
+* A file-based staging-area provider (see class [`FileStagingAreaService`](https://github.com/cloudkeeper-project/cloudkeeper-all-inclusive/tree/master/workflow-service/src/main/java/com/svbio/workflow/service/FileStagingAreaService.java)). This staging-area provider has a base path, and for each workflow execution a new subdirectory will be created, using the execution-specific identifier as name. For instance, if the base path is `/data` and the execution identifier is `52/`, then then staging area for this execution would be rooted at `/data/52`.
 
     For optimization purposes, setting `com.svbio.workflow.filestaging.hardlink` can be used to define so-called _hard-link-enabled_ paths. It is often useful to make the temporary directories used by the simple-module executor hard-link enabled: that is, adding path `${com.svbio.workflow.executor.invocation}` to the list of hard-link enabled paths. That way, simple modules that need to copy byte sequences into their working directory would simply perform hard links instead.
     
@@ -126,13 +126,13 @@ Both file- and S3-based staging areas marshal Java objects into trees of byte se
 
 ## The High-Level Java Interface
 
-When writing ad-hoc tools or scripts to embed CloudKeeper, project [`workflow-api`](https://github.com/lifecodehealth/workflow/tree/master/workflow-api) provides essentially a single functional interface of relevance: [`WorkflowService`](https://github.com/lifecodehealth/workflow/tree/master/workflow-api/src/main/java/com/svbio/workflow/api/WorkflowService.java). This interface provides method `create()` for creating a [`CloudKeeperEnvironment`](https://github.com/lifecodehealth/cloudkeeper/tree/master/cloudkeeper-core/cloudkeeper-model/src/main/java/com/svbio/cloudkeeper/model/api/CloudKeeperEnvironment.java) instance. It requires the same two arguments as documented for the staging-area provider: an identifier (prefix) and whether cleaning of intermediate results is requested. Note that `CloudKeeperEnvironment` is a core CloudKeeper interface that allows creating workflow executions in the usual way.
+When writing ad-hoc tools or scripts to embed CloudKeeper, project [`workflow-api`](https://github.com/cloudkeeper-project/cloudkeeper-all-inclusive/tree/master/workflow-api) provides essentially a single functional interface of relevance: [`WorkflowService`](https://github.com/cloudkeeper-project/cloudkeeper-all-inclusive/tree/master/workflow-api/src/main/java/com/svbio/workflow/api/WorkflowService.java). This interface provides method `create()` for creating a [`CloudKeeperEnvironment`](https://github.com/cloudkeeper-project/cloudkeeper/tree/master/cloudkeeper-core/cloudkeeper-model/src/main/java/com/svbio/cloudkeeper/model/api/CloudKeeperEnvironment.java) instance. It requires the same two arguments as documented for the staging-area provider: an identifier (prefix) and whether cleaning of intermediate results is requested. Note that `CloudKeeperEnvironment` is a core CloudKeeper interface that allows creating workflow executions in the usual way.
 
 Alternatively, `WorkflowService` also provides simple start/stop/status methods. In this case, the assumption is that inputs are already ready to be picked up from the configured staging area.
 
 ## RESTful Web Interface
 
-The simple start/stop/status methods mentioned in the previous section can be easily mapped to a RESTful interface. In fact, project [`workflow-servlet`](https://github.com/lifecodehealth/workflow/tree/master/workflow-servlet) does exactly that. It contains a class [`WorkflowServiceResource`](https://github.com/lifecodehealth/workflow/tree/master/workflow-servlet/src/main/java/com/svbio/workflow/servlet/WorkflowServiceResource.java), that defines the REST endpoints. The workflow servlet component can be easily embedded into other projects by simply creating an `HttpServlet` instance using [`WorkflowServletComponent`](https://github.com/lifecodehealth/workflow/tree/master/workflow-servlet/src/main/java/com/svbio/workflow/servlet/WorkflowServletComponent.java). EclipseLink MOXy is used for serialization of HTTP requests and responses, meaning that both XML and JSON are supported.
+The simple start/stop/status methods mentioned in the previous section can be easily mapped to a RESTful interface. In fact, project [`workflow-servlet`](https://github.com/cloudkeeper-project/cloudkeeper-all-inclusive/tree/master/workflow-servlet) does exactly that. It contains a class [`WorkflowServiceResource`](https://github.com/cloudkeeper-project/cloudkeeper-all-inclusive/tree/master/workflow-servlet/src/main/java/com/svbio/workflow/servlet/WorkflowServiceResource.java), that defines the REST endpoints. The workflow servlet component can be easily embedded into other projects by simply creating an `HttpServlet` instance using [`WorkflowServletComponent`](https://github.com/cloudkeeper-project/cloudkeeper-all-inclusive/tree/master/workflow-servlet/src/main/java/com/svbio/workflow/servlet/WorkflowServletComponent.java). EclipseLink MOXy is used for serialization of HTTP requests and responses, meaning that both XML and JSON are supported.
 
 * `POST /api/executions`
   
@@ -194,11 +194,11 @@ At Lifecode, at least the following use cases are relevant:
 
 The following examples illustrate the use of this project:
 
-1. [CloudKeeper bundle](https://github.com/lifecodehealth/workflow/tree/master/workflow-samples/workflow-sample-ckbundle)
-2. [Embedded Workflow Service](https://github.com/lifecodehealth/workflow/tree/master/workflow-samples/workflow-sample-embedded-ck)
+1. [CloudKeeper bundle](https://github.com/cloudkeeper-project/cloudkeeper-all-inclusive/tree/master/workflow-samples/workflow-sample-ckbundle)
+2. [Embedded Workflow Service](https://github.com/cloudkeeper-project/cloudkeeper-all-inclusive/tree/master/workflow-samples/workflow-sample-embedded-ck)
 
 Moreover, a sample Groovy script demonstrating how to run a CloudKeeper module and set inputs programmatically can be found [here](80969922.html).
 
 ## The Production Runtime System
 
-A CloudKeeper runtime system that may be used as stand-alone server is provided by the simplistic project [`workflow-server`](https://github.com/lifecodehealth/workflow/tree/master/workflow-server). It simply includes the `workflow-servlet` component described above and starts it in a Jetty server.
+A CloudKeeper runtime system that may be used as stand-alone server is provided by the simplistic project [`workflow-server`](https://github.com/cloudkeeper-project/cloudkeeper-all-inclusive/tree/master/workflow-server). It simply includes the `workflow-servlet` component described above and starts it in a Jetty server.
